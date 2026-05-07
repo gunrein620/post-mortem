@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f7f8fa;
+  --foreground: #191f28;
+  --muted: #8b95a1;
+  --line: #e5e8eb;
+  --primary: #3182f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, rgba(49, 130, 246, 0.08), transparent 36rem),
+    linear-gradient(180deg, #ffffff 0%, #f7f8fa 42%, #f3f5f7 100%);
+  color: var(--foreground);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+    "Segoe UI", system-ui, sans-serif;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.paper-wall {
+  background-color: #fbfaf4;
+  background-image:
+    linear-gradient(rgba(25, 31, 40, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(25, 31, 40, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at 18% 24%, rgba(245, 158, 11, 0.08), transparent 13rem),
+    radial-gradient(circle at 84% 18%, rgba(49, 130, 246, 0.08), transparent 15rem);
+  background-size:
+    32px 32px,
+    32px 32px,
+    auto,
+    auto;
+}
+
+.note-shadow {
+  box-shadow:
+    0 16px 35px rgba(25, 31, 40, 0.12),
+    0 3px 8px rgba(25, 31, 40, 0.08);
+}
+
+.soft-card {
+  border: 1px solid rgba(229, 232, 235, 0.95);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 24px 70px rgba(25, 31, 40, 0.08);
+  backdrop-filter: blur(18px);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
