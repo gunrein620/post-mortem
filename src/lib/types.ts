@@ -33,6 +33,11 @@ export type Room = {
   actionItems: ActionItem[];
 };
 
+export type Participant = {
+  nickname: string;
+  isAdmin: boolean;
+};
+
 export type ServerMessage =
   | {
       type: "room_created";
@@ -44,11 +49,13 @@ export type ServerMessage =
       room: Room;
       isAdmin: boolean;
       connectedCount: number;
+      participants: Participant[];
     }
   | {
       type: "room_state";
       room: Room;
       connectedCount: number;
+      participants: Participant[];
     }
   | {
       type: "error";

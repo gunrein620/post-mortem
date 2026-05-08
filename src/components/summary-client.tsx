@@ -10,9 +10,11 @@ import { Button, SecondaryButton, SecondaryLink, StatusPill, TextInput } from "@
 export function SummaryClient({ roomId }: { roomId: string }) {
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
+  const nickname = searchParams.get("nickname") ?? "";
   const { room, connectedCount, error, send } = useRetroSocket({
     roomId,
-    adminToken: token
+    adminToken: token,
+    nickname
   });
   const [content, setContent] = useState("");
   const [owner, setOwner] = useState("");
@@ -81,7 +83,11 @@ export function SummaryClient({ roomId }: { roomId: string }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <StatusPill tone="green">{connectedCount}명 접속</StatusPill>
-            <SecondaryLink href={`/rooms/${roomId}/admin?token=${encodeURIComponent(token)}`}>
+            <SecondaryLink
+              href={`/rooms/${roomId}?token=${encodeURIComponent(
+                token
+              )}&nickname=${encodeURIComponent(nickname)}`}
+            >
               보드로
             </SecondaryLink>
           </div>

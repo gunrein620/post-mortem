@@ -11,11 +11,10 @@ export function HomeClient() {
   const [title, setTitle] = useState("");
   const [teamName, setTeamName] = useState("");
   const [roomId, setRoomId] = useState("");
-  const [nickname, setNickname] = useState("");
 
   useEffect(() => {
     if (room && adminToken) {
-      router.push(`/rooms/${room.id}/admin?token=${encodeURIComponent(adminToken)}`);
+      router.push(`/rooms/${room.id}?token=${encodeURIComponent(adminToken)}`);
     }
   }, [adminToken, room, router]);
 
@@ -27,13 +26,10 @@ export function HomeClient() {
   function joinRoom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const normalizedRoomId = roomId.trim().toUpperCase();
-    const normalizedNickname = nickname.trim();
 
-    if (!normalizedRoomId || !normalizedNickname) return;
+    if (!normalizedRoomId) return;
 
-    router.push(
-      `/rooms/${normalizedRoomId}/write?nickname=${encodeURIComponent(normalizedNickname)}`
-    );
+    router.push(`/rooms/${normalizedRoomId}`);
   }
 
   return (
@@ -41,23 +37,20 @@ export function HomeClient() {
       <section className="mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-6xl items-center gap-8 lg:grid-cols-[1.08fr_0.92fr]">
         <div className="space-y-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700">
-            Raspberry Pi realtime board
+            Post Mortem
           </div>
           <div className="space-y-5">
             <h1 className="max-w-2xl text-balance text-5xl font-black tracking-normal text-slate-950 sm:text-6xl">
-              팀 회고를 포스트잇처럼 바로 붙이고 정리해요.
+              Post Mortem 포스트잇 회고록.
             </h1>
             <p className="max-w-xl text-lg font-medium leading-8 text-slate-600">
-              같은 와이파이에서 같은 주소로 접속하면, 라즈베리파이 한 대가 실시간 보드가 됩니다.
-              저장 없이 가볍게 열고 회고가 끝나면 깔끔하게 사라져요.
+              간단한 회고 보드 드래그앤 드랍으로 쉽게 이용
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <StatusPill tone={status === "open" ? "green" : "gray"}>
               {status === "open" ? "서버 연결됨" : "연결 중"}
             </StatusPill>
-            <StatusPill>DB 없음</StatusPill>
-            <StatusPill>WebSocket</StatusPill>
           </div>
         </div>
 
@@ -100,12 +93,6 @@ export function HomeClient() {
                   value={roomId}
                   onChange={(event) => setRoomId(event.target.value.toUpperCase())}
                   placeholder="ROOM 코드"
-                  required
-                />
-                <TextInput
-                  value={nickname}
-                  onChange={(event) => setNickname(event.target.value)}
-                  placeholder="닉네임"
                   required
                 />
                 <SecondaryButton className="w-full" type="submit">

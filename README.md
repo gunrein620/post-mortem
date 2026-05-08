@@ -46,12 +46,56 @@ rsync -av --delete \
 
 ## 라즈베리파이 실행
 
+### 전면 실행
+
+터미널을 켜둔 상태에서 바로 실행할 때 사용합니다.
+
 ```bash
 ssh rpi
 cd ~/ws/post-mortem
 npm install
 npm run build
 HOST=0.0.0.0 PORT=3000 npm run start
+```
+
+### 백그라운드 실행
+
+라즈베리파이에서 SSH를 끊어도 계속 실행되게 하려면 `pm` 도우미 명령어를 사용합니다.
+
+최초 1회만 `pm` 명령어를 설치합니다.
+
+```bash
+ssh rpi
+cd ~/ws/post-mortem
+npm install
+mkdir -p ~/bin
+cp scripts/rpi-pm ~/bin/pm
+chmod +x ~/bin/pm
+export PATH="$HOME/bin:$PATH"
+```
+
+이후에는 아래 명령어로 켜고 끕니다.
+
+```bash
+pm -b on
+pm -b off
+```
+
+자주 쓰는 명령어는 다음과 같습니다.
+
+```bash
+pm -b on      # 빌드 후 백그라운드에서 켜기
+pm -b off     # 백그라운드 서버 끄기
+pm -b status  # 현재 상태 확인
+pm -b logs    # 로그 보기
+```
+
+`pm -b on`은 내부적으로 `npm run build`를 실행한 뒤 `HOST=0.0.0.0 PORT=3000 npm start`를 백그라운드로 띄웁니다. 로그는 `~/ws/post-mortem/retro-board.log`, PID는 `~/ws/post-mortem/retro-board.pid`에 저장됩니다.
+
+만약 `pm: command not found`가 나오면 SSH를 한 번 나갔다가 다시 접속하거나 아래 명령어를 실행합니다.
+
+```bash
+export PATH="$HOME/bin:$PATH"
 ```
 
 같은 네트워크에 있는 팀원들은 브라우저에서 아래 주소로 접속합니다.

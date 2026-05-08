@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="${PM_APP_DIR:-$HOME/ws/post-mortem}"
+PORT="${PM_PORT:-3000}"
+HOST="${PM_HOST:-0.0.0.0}"
+PID_FILE="$APP_DIR/retro-board.pid"
+LOG_FILE="$APP_DIR/retro-board.log"
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  pm -b on      Build and start post-mortem in the background
+  pm -b off     Stop the background post-mortem server
+  pm -b status  Show current status
+  pm -b logs    Follow logs
+USAGE
+}
+
+listening_pids() {
+  lsof -nP -t -iTCP:"$PORT" -sTCP:LISTEN 2>/dev/null || true
+}
+
+pid_is_running() {
+  local pid="${1:-}"
+  [ -n "$pid" ] && ps -p "$pid" >/dev/null 2>&1
+}
+
+read_pid() {
+  if [ -f "$PID_FILE" ]; then
+    tr -d '[:space:]' < "$PID_FILE"
+  fi
+}
+
+status() {
+  local pid
+  pid="$(read_pid || true)"
+
+  if pid_is_running "$pid"; then
+    echo "post-mortem is running (pid: $pid, port: $PORT)"
+    return 0
+  fi
+
+  local port_pids
+  port_pids="$(listening_pids)"
+  if [ -n "$port_pids" ]; then
+    echo "port $PORT is in use by pid(s): $port_pids"
+    return 0
+  fi
+
+  echo "post-mortem is stopped (port $PORT is free)"
+}
+
+start_bg() {
+  mkdir -p "$APP_DIR"
+  cd "$APP_DIR"
+
+  local port_pids
+  port_pids="$(listening_pids)"
+  if [ -n "$port_pids" ]; then
+    echo "port $PORT is already in use by pid(s): $port_pids"
+    exit 1
+  fi
+
+  echo "Building post-mortem..."
+  npm run build
+
+  echo "Starting post-mortem in the background..."
+  rm -f "$PID_FILE"
+  HOST="$HOST" PORT="$PORT" nohup npm start > "$LOG_FILE" 2>&1 &
+  local pid="$!"
+  echo "$pid" > "$PID_FILE"
+
+  sleep 1
+  if pid_is_running "$pid"; then
+    echo "started (pid: $pid, url: http://$HOST:$PORT)"
+    echo "logs: tail -f $LOG_FILE"
+    return 0
+  fi
+
+  echo "start failed. Recent logs:"
+  tail -n 40 "$LOG_FILE" || true
+  exit 1
+}
+
+stop_bg() {
+  local pid
+  pid="$(read_pid || true)"
+
+  if pid_is_running "$pid"; then
+    echo "Stopping pid $pid..."
+    kill "$pid"
+  fi
+
+  local port_pids
+  port_pids="$(listening_pids)"
+  if [ -n "$port_pids" ]; then
+    echo "Stopping port $PORT listener(s): $port_pids"
+    kill $port_pids 2>/dev/null || true
+  fi
+
+  sleep 1
+  port_pids="$(listening_pids)"
+  if [ -n "$port_pids" ]; then
+    echo "Still running on port $PORT: $port_pids"
+    exit 1
+  fi
+
+  rm -f "$PID_FILE"
+  echo "stopped (port $PORT is free)"
+}
+
+if [ "${1:-}" != "-b" ]; then
+  usage
+  exit 2
+fi
+
+case "${2:-}" in
+  on) start_bg ;;
+  off) stop_bg ;;
+  status) status ;;
+  logs) tail -f "$LOG_FILE" ;;
+  *) usage; exit 2 ;;
+esac

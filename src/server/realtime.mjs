@@ -44,14 +44,26 @@ function getRoom(roomId) {
   return rooms.get(String(roomId || "").trim().toUpperCase());
 }
 
+function getParticipants(entry) {
+  return [...entry.clients]
+    .map((client) => sessions.get(client))
+    .filter((session) => session?.nickname)
+    .map((session) => ({
+      nickname: session.nickname,
+      isAdmin: Boolean(session.isAdmin)
+    }));
+}
+
 function broadcastRoom(roomId) {
   const entry = getRoom(roomId);
   if (!entry) return;
+  const participants = getParticipants(entry);
 
   const payload = {
     type: "room_state",
     room: publicRoom(entry.room),
-    connectedCount: entry.clients.size
+    connectedCount: participants.length,
+    participants
   };
 
   for (const client of entry.clients) {
@@ -119,9 +131,9 @@ function joinRoom(ws, payload) {
 
   const nickname = String(payload.nickname || "").trim();
   const token = String(payload.adminToken || "").trim();
-  const isAdmin = token && token === entry.room.adminToken;
+  const isAdmin = Boolean(token && token === entry.room.adminToken);
 
-  if (!isAdmin && !nickname) {
+  if (!nickname) {
     sendError(ws, "닉네임을 입력해주세요.");
     return;
   }
@@ -135,15 +147,17 @@ function joinRoom(ws, payload) {
   entry.clients.add(ws);
   sessions.set(ws, {
     roomId,
-    nickname: nickname || "진행자",
+    nickname,
     isAdmin
   });
+  const participants = getParticipants(entry);
 
   send(ws, {
     type: "room_joined",
     room: publicRoom(entry.room),
     isAdmin,
-    connectedCount: entry.clients.size
+    connectedCount: participants.length,
+    participants
   });
   broadcastRoom(roomId);
 }

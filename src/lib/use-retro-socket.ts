@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ClientMessage, Room, ServerMessage } from "@/lib/types";
+import type { ClientMessage, Participant, Room, ServerMessage } from "@/lib/types";
 
 type Options = {
   roomId?: string;
@@ -22,6 +22,7 @@ export function useRetroSocket(options: Options = {}) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminToken, setAdminToken] = useState(options.adminToken ?? "");
   const [connectedCount, setConnectedCount] = useState(0);
+  const [participants, setParticipants] = useState<Participant[]>([]);
   const [error, setError] = useState("");
   const socketRef = useRef<WebSocket | null>(null);
 
@@ -76,12 +77,14 @@ export function useRetroSocket(options: Options = {}) {
         setRoom(message.room);
         setIsAdmin(message.isAdmin);
         setConnectedCount(message.connectedCount);
+        setParticipants(message.participants);
         return;
       }
 
       if (message.type === "room_state") {
         setRoom(message.room);
         setConnectedCount(message.connectedCount);
+        setParticipants(message.participants);
       }
     });
 
@@ -120,6 +123,7 @@ export function useRetroSocket(options: Options = {}) {
     isAdmin,
     adminToken,
     connectedCount,
+    participants,
     error,
     clearError: () => setError(""),
     send
